@@ -21,27 +21,24 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Navbar />
+        <div className="d-flex flex-column min-vh-100">
+          <Navbar />
 
-        <main className="container flex-grow-1 my-3">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/listings" element={<Home />} />
+          <main className="container flex-grow-1 my-3">
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/listings" element={<Home />} />
+              <Route path="/listings/:id" element={<ListingDetails />} />
+              <Route path="/listings/new" element={<NewListing />} />
+              <Route path="/listings/:id/edit" element={<EditListing />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+            </Routes>
+          </main>
 
-          <Route path="/listings/:id" element={<ListingDetails />} />
-
-          <Route path="/listings/new" element={<NewListing />} />
-
-          <Route path="/listings/:id/edit" element={<EditListing />} />
-
-          <Route path="/login" element={<Login />} />
-
-          <Route path="/signup" element={<Signup />} />
-        </Routes>
-      </main>
-
-      <Footer />
-    </BrowserRouter>
+          <Footer />
+        </div>
+      </BrowserRouter>
     </AuthProvider>
   );
 }
