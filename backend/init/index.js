@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
 const { data } = require("./data.js");
 
-const MONGO_URL = process.env.MONGODB_URL || "mongodb://127.0.0.1:27017/AirBnB";
+const MONGO_URL = process.env.MONGODB_URL || "mongodb://127.0.0.1:27017/ZirBnB";
 
 async function main() {
   await mongoose.connect(MONGO_URL);

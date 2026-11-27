@@ -1,6 +1,6 @@
-# AirBnB Backend API
+# ZirBnB Backend API
 
-RESTful API backend for the AirBnB / Wanderlust clone application built with **Node.js**, **Express**, and **MongoDB**.
+RESTful API backend for the ZirBnB / Wanderlust clone application built with **Node.js**, **Express**, and **MongoDB**.
 
 ---
 
@@ -56,7 +56,7 @@ Create a `.env` file in the `backend/` directory with the following variables:
 PORT=3000
 
 # Database Configuration
-MONGO_URL=mongodb://127.0.0.1:27017/airbnb
+MONGO_URL=mongodb://127.0.0.1:27017/zirbnb
 
 # Session Secret
 SESSION_SECRET=your_super_secret_session_key

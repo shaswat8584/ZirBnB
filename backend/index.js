@@ -18,7 +18,7 @@ dotenv.config();
 const app = express();
 
 const PORT = process.env.PORT || 3000;
-const MongoURI = process.env.MONGODB_URL || "mongodb://127.0.0.1:27017/AirBnB";
+const MongoURI = process.env.MONGODB_URL || "mongodb://127.0.0.1:27017/zirBnB";
 
 //CORS
 app.use(
@@ -72,7 +72,7 @@ app.use("/api/auth", userRoutes);
 app.get("/", (req, res) => {
   res.json({
     success: true,
-    message: "AirBnB API is running",
+    message: "ZirBnB API is running",
   });
 });
 

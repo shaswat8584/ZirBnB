@@ -14,7 +14,7 @@ module.exports.createUser = async (req, res, next) => {
       if (err) return next(err);
       res.status(201).json({
         success: true,
-        message: "Welcome to AirBnB!",
+        message: "Welcome to ZirBnB!",
         user: {
           _id: registeredUser._id,
           username: registeredUser.username,
