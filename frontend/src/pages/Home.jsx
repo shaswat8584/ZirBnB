@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import FilterBar from "../components/FilterBar";
 import ListingCard from "../components/ListingCard";
@@ -19,6 +20,8 @@ const categoryKeywords = {
 };
 
 function Home() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("q") || "").trim().toLowerCase();
   const [showTax, setShowTax] = useState(false);
   const [allListings, setAllListings] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -39,25 +42,24 @@ function Home() {
       });
   }, []);
 
-  // Filter listings based on selectedCategory
-  const displayedListings = selectedCategory
-    ? allListings.filter((listing) => {
-        // Direct category field match if present
-        if (
-          listing.category &&
-          listing.category.toLowerCase() === selectedCategory.toLowerCase()
-        ) {
-          return true;
-        }
+  // Filter listings based on selectedCategory and search query
+  const displayedListings = allListings.filter((listing) => {
+    const text = `${listing.title} ${listing.description} ${listing.location} ${listing.country}`.toLowerCase();
+    if (searchQuery && !text.includes(searchQuery)) return false;
+    if (!selectedCategory) return true;
 
-        // Keyword search in title, description, location, country
-        const text = `${listing.title} ${listing.description} ${listing.location} ${listing.country}`.toLowerCase();
-        const keywords = categoryKeywords[selectedCategory] || [
-          selectedCategory.toLowerCase(),
-        ];
-        return keywords.some((kw) => text.includes(kw));
-      })
-    : allListings;
+    if (
+      listing.category &&
+      listing.category.toLowerCase() === selectedCategory.toLowerCase()
+    ) {
+      return true;
+    }
+
+    const keywords = categoryKeywords[selectedCategory] || [
+      selectedCategory.toLowerCase(),
+    ];
+    return keywords.some((kw) => text.includes(kw));
+  });
 
   return (
     <>
@@ -73,17 +75,20 @@ function Home() {
       <div className="d-flex justify-content-between align-items-center mb-4 mt-4">
         <h4 className="fw-bold mb-0">
           {selectedCategory ? `${selectedCategory} Stays` : "All Listings"}
-          {selectedCategory && (
+          {(selectedCategory || searchQuery) && (
             <span className="badge bg-secondary-subtle text-secondary ms-2 fs-6">
               {displayedListings.length}
             </span>
           )}
         </h4>
 
-        {selectedCategory && (
+        {(selectedCategory || searchQuery) && (
           <button
             className="btn btn-sm btn-outline-dark rounded-pill px-3"
-            onClick={() => setSelectedCategory(null)}
+            onClick={() => {
+              setSelectedCategory(null);
+              if (searchQuery) setSearchParams({});
+            }}
           >
             <i className="fa-solid fa-xmark me-1"></i> Clear filter
           </button>

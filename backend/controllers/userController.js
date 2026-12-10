@@ -1,8 +1,10 @@
 const User = require("../models/user");
 
-module.exports.renderRegisterForm = (req, res) => {
-  res.status(200).json({ message: "Registration endpoint" });
-};
+const pickUser = (user) => ({
+  _id: user._id,
+  username: user.username,
+  email: user.email,
+});
 
 module.exports.createUser = async (req, res, next) => {
   try {
@@ -15,11 +17,7 @@ module.exports.createUser = async (req, res, next) => {
       res.status(201).json({
         success: true,
         message: "Welcome to ZirBnB!",
-        user: {
-          _id: registeredUser._id,
-          username: registeredUser.username,
-          email: registeredUser.email,
-        },
+        user: pickUser(registeredUser),
       });
     });
   } catch (err) {
@@ -27,19 +25,18 @@ module.exports.createUser = async (req, res, next) => {
   }
 };
 
-module.exports.renderLoginForm = (req, res) => {
-  res.status(200).json({ message: "Login endpoint" });
-};
-
 module.exports.login = async (req, res) => {
   res.status(200).json({
     success: true,
     message: "Welcome back!",
-    user: {
-      _id: req.user._id,
-      username: req.user.username,
-      email: req.user.email,
-    },
+    user: pickUser(req.user),
+  });
+};
+
+module.exports.me = (req, res) => {
+  res.status(200).json({
+    success: true,
+    user: req.isAuthenticated() ? pickUser(req.user) : null,
   });
 };
 

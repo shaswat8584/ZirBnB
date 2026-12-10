@@ -14,23 +14,8 @@ module.exports.isLoggedIn = (req, res, next) => {
   next();
 };
 
-// Middleware to save redirect URL
-module.exports.saveReturnTo = (req, res, next) => {
-  if (req.session && req.session.returnTo) {
-    res.locals.returnTo = req.session.returnTo;
-    delete req.session.returnTo;
-  }
-  next();
-};
-
-// Check if the current user is the owner of the listing
+// Middleware to check if the current user is the owner of the listing
 module.exports.isOwner = async (req, res, next) => {
-  if (!req.isAuthenticated()) {
-    return res.status(401).json({
-      success: false,
-      message: "You must be logged in to perform this action!",
-    });
-  }
   const listing = await Listing.findById(req.params.id);
   if (!listing) {
     return res.status(404).json({
@@ -71,12 +56,6 @@ module.exports.validateReview = validateReview;
 
 // Check if the current user is the author of the review
 module.exports.isReviewAuthor = async (req, res, next) => {
-  if (!req.isAuthenticated()) {
-    return res.status(401).json({
-      success: false,
-      message: "You must be logged in to perform this action!",
-    });
-  }
   const { reviewId } = req.params;
   const review = await Review.findById(reviewId);
   if (!review) {

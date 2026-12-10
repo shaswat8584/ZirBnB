@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { DEFAULT_LISTING_IMAGE } from "../services/api";
 
 function ListingCard({ listing, showTax }) {
   const finalPrice = showTax
@@ -16,10 +17,7 @@ function ListingCard({ listing, showTax }) {
           style={{ transition: "transform 0.2s, box-shadow 0.2s" }}
         >
           <img
-            src={
-              listing.image?.url ||
-              "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=400&auto=format&fit=crop&q=60"
-            }
+            src={listing.image?.url || DEFAULT_LISTING_IMAGE}
             className="card-img-top"
             alt={listing.title}
             style={{ height: "17rem", objectFit: "cover" }}

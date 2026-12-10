@@ -1,6 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import api, { DEFAULT_LISTING_IMAGE } from "../services/api";
 
 function EditListing() {
+  const { id } = useParams();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -9,7 +13,32 @@ function EditListing() {
     location: "",
   });
 
+  const [currentImage, setCurrentImage] = useState("");
   const [image, setImage] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    api
+      .get(`/listings/${id}/edit`)
+      .then((res) => {
+        const l = res.data;
+        setFormData({
+          title: l.title || "",
+          description: l.description || "",
+          price: l.price ?? "",
+          country: l.country || "",
+          location: l.location || "",
+        });
+        setCurrentImage(l.image?.url || DEFAULT_LISTING_IMAGE);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.response?.data?.message || "Failed to load listing.");
+        setLoading(false);
+      });
+  }, [id]);
 
   const handleChange = (e) => {
     setFormData({
@@ -22,11 +51,12 @@ function EditListing() {
     setImage(e.target.files[0]);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
     const data = new FormData();
-
     data.append("listing[title]", formData.title);
     data.append("listing[description]", formData.description);
     data.append("listing[price]", formData.price);
@@ -37,17 +67,31 @@ function EditListing() {
       data.append("listing[image]", image);
     }
 
-    console.log(formData);
-    console.log(image);
-
-    // Later:
-    // axios.put(`http://localhost:3000/api/listings/${id}`, data);
+    try {
+      await api.put(`/listings/${id}`, data);
+      navigate(`/listings/${id}`);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to update listing.");
+    } finally {
+      setSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="text-center my-5">
+        <div className="spinner-border text-danger" role="status">
+          <span className="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="row mt-4">
       <div className="col-md-8 offset-md-2">
         <h3>Edit Listing</h3>
+        {error && <div className="alert alert-danger">{error}</div>}
 
         <form onSubmit={handleSubmit} encType="multipart/form-data">
           <div className="mb-3">
@@ -84,7 +128,7 @@ function EditListing() {
 
             <div>
               <img
-                src=""
+                src={currentImage || DEFAULT_LISTING_IMAGE}
                 alt="Current Image"
                 className="img-thumbnail"
                 style={{ maxWidth: "200px" }}
@@ -152,8 +196,12 @@ function EditListing() {
             />
           </div>
 
-          <button type="submit" className="btn btn-dark up-btn mt-3">
-            Update Listing
+          <button
+            type="submit"
+            className="btn btn-dark up-btn mt-3"
+            disabled={submitting}
+          >
+            {submitting ? "Updating..." : "Update Listing"}
           </button>
         </form>
       </div>

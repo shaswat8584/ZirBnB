@@ -14,7 +14,12 @@ module.exports.createReview = async (req, res) => {
 
   listing.reviews.push(review);
   await review.save();
-  await listing.save();
+  try {
+    await listing.save();
+  } catch (err) {
+    await Review.findByIdAndDelete(review._id);
+    throw err;
+  }
 
   await review.populate("author", "username email");
 

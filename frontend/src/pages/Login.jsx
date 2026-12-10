@@ -1,10 +1,17 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 function Login() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
   const [formData, setFormData] = useState({
     username: "",
     password: "",
   });
+  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -13,13 +20,20 @@ function Login() {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
-    console.log(formData);
-
-    // Later:
-    // axios.post("http://localhost:3000/api/auth/login", formData);
+    try {
+      const res = await api.post("/auth/login", formData);
+      login(res.data.user);
+      navigate("/listings");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -27,6 +41,7 @@ function Login() {
       <h1 className="col-6 offset-3">Log In</h1>
 
       <div className="col-6 offset-3">
+        {error && <div className="alert alert-danger">{error}</div>}
         <form onSubmit={handleSubmit} className="needs-validation" noValidate>
           <div className="mb-3">
             <label htmlFor="username" className="form-label">
@@ -62,8 +77,8 @@ function Login() {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary">
-            Log In
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            {submitting ? "Logging in..." : "Log In"}
           </button>
         </form>
       </div>

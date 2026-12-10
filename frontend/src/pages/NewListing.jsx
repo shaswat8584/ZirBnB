@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../services/api";
 
 function NewListing() {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -10,6 +13,8 @@ function NewListing() {
   });
 
   const [image, setImage] = useState(null);
+  const [error, setError] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -22,11 +27,12 @@ function NewListing() {
     setImage(e.target.files[0]);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError(null);
+    setSubmitting(true);
 
     const data = new FormData();
-
     data.append("listing[title]", formData.title);
     data.append("listing[description]", formData.description);
     data.append("listing[price]", formData.price);
@@ -37,16 +43,20 @@ function NewListing() {
       data.append("listing[image]", image);
     }
 
-    console.log(formData);
-    console.log(image);
-
-    // Later:
-    // axios.post("http://localhost:3000/api/listings", data);
+    try {
+      const res = await api.post("/listings", data);
+      navigate(`/listings/${res.data.listing._id}`);
+    } catch (err) {
+      setError(err.response?.data?.message || "Failed to create listing.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="row mt-4">
       <div className="col-md-8 offset-md-2">
+        {error && <div className="alert alert-danger">{error}</div>}
         <form
           onSubmit={handleSubmit}
           className="needs-validation"
@@ -154,8 +164,12 @@ function NewListing() {
             />
           </div>
 
-          <button type="submit" className="btn btn-dark add-btn mt-3">
-            Add Listing
+          <button
+            type="submit"
+            className="btn btn-dark add-btn mt-3"
+            disabled={submitting}
+          >
+            {submitting ? "Adding..." : "Add Listing"}
           </button>
         </form>
       </div>

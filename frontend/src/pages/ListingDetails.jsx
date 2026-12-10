@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import api from "../services/api";
+import api, { DEFAULT_LISTING_IMAGE } from "../services/api";
 import ReviewCard from "../components/ReviewCard";
 import { useAuth } from "../context/AuthContext";
 
@@ -108,10 +108,7 @@ function ListingDetails() {
         <div className="col-md-8 offset-md-2 mt-4">
           <div className="card show-card">
             <img
-              src={
-                listing.image?.url ||
-                "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=400&auto=format&fit=crop&q=60"
-              }
+              src={listing.image?.url || DEFAULT_LISTING_IMAGE}
               className="card-img-top show-image"
               alt={listing.title}
               style={{ maxHeight: "400px", objectFit: "cover" }}

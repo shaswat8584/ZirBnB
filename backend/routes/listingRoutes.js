@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
@@ -8,9 +6,6 @@ const listingController = require("../controllers/listingController.js");
 const multer = require("multer");
 const { storage } = require("../cloudConfig.js");
 const upload = multer({ storage }); // Configure multer to save uploaded files to the "uploads" directory
-
-// Render form to create a new listing
-router.get("/new", isLoggedIn, listingController.renderNewForm);
 
 router
   .route("/")
@@ -43,6 +38,7 @@ router
 router.get(
   "/:id/edit",
   isLoggedIn,
+  isOwner,
   wrapAsync(listingController.renderEditForm),
 );
 

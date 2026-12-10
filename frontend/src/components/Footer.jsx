@@ -18,9 +18,9 @@ function Footer() {
 
         <div className="f-info-brand">&copy; 2026 ZirBnB Private Limited</div>
 
-        <div className="f-info-links">
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
+        <div className="f-info-links text-muted">
+          <span>Privacy</span>
+          <span>Terms</span>
         </div>
       </div>
     </footer>

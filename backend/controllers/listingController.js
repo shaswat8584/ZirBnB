@@ -1,21 +1,27 @@
 const Listing = require("../models/listing.js");
+const { cloudinary } = require("../cloudConfig.js");
 
-// Get all listings
+const pickListingFields = (body) => {
+  const src = body.listing || body;
+  return {
+    title: src.title,
+    description: src.description,
+    location: src.location,
+    country: src.country,
+    price: src.price,
+  };
+};
+
+// Get all listings (shortcut: unpaginated; add skip/limit when listings exceed ~500)
 module.exports.index = async (req, res) => {
   const listings = await Listing.find({});
   res.status(200).json(listings);
 };
 
-// Render new form endpoint (API info)
-module.exports.renderNewForm = (req, res) => {
-  res.status(200).json({ message: "New listing endpoint" });
-};
-
 // Create a new listing
 module.exports.createListing = async (req, res) => {
-  const listingData = req.body.listing || req.body;
-  const listing = new Listing(listingData);
-  listing.owner = req.user ? req.user._id : undefined;
+  const listing = new Listing(pickListingFields(req.body));
+  listing.owner = req.user._id;
 
   if (req.file) {
     listing.image = {
@@ -70,7 +76,7 @@ module.exports.renderEditForm = async (req, res) => {
 // Update a listing
 module.exports.updateListing = async (req, res) => {
   const { id } = req.params;
-  const listingData = req.body.listing || req.body;
+  const listingData = pickListingFields(req.body);
 
   const listing = await Listing.findByIdAndUpdate(id, listingData, {
     new: true,
@@ -109,6 +115,17 @@ module.exports.deleteListing = async (req, res) => {
       success: false,
       message: "Listing not found!",
     });
+  }
+
+  if (
+    deletedListing.image?.filename &&
+    deletedListing.image.filename !== "listingimage"
+  ) {
+    try {
+      await cloudinary.uploader.destroy(deletedListing.image.filename);
+    } catch (err) {
+      console.error("Failed to delete image from Cloudinary:", err);
+    }
   }
 
   res.status(200).json({

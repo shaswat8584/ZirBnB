@@ -1,5 +1,7 @@
-const express = require("express");
 const dotenv = require("dotenv");
+dotenv.config();
+
+const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
 const passport = require("passport");
@@ -12,8 +14,6 @@ const userRoutes = require("./routes/userRoutes.js");
 const User = require("./models/user.js");
 
 const cors = require("cors");
-
-dotenv.config();
 
 const app = express();
 
@@ -36,13 +36,16 @@ const isProduction = process.env.NODE_ENV === "production";
 
 // Trust proxy in production (Render terminates TLS at load balancer)
 if (isProduction) {
+  if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET must be set in production");
+  }
   app.set("trust proxy", 1);
 }
 
-// Session
+// Session (shortcut: in-memory store loses logins on restart; swap to connect-mongo when scaling past one process)
 app.use(
   session({
-    secret: process.env.SESSION_SECRET || "keyboard cat",
+    secret: process.env.SESSION_SECRET || "dev-secret-change-me",
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -83,7 +86,11 @@ app.all(/.*/, (req, res, next) => {
 
 // Error handler
 app.use((err, req, res, next) => {
-  const { statusCode = 500, message = "Something went wrong" } = err;
+  let { statusCode = 500, message = "Something went wrong" } = err;
+  if (err.name === "CastError") {
+    statusCode = 400;
+    message = "Invalid ID";
+  }
 
   res.status(statusCode).json({
     success: false,
@@ -91,16 +98,20 @@ app.use((err, req, res, next) => {
   });
 });
 
-// MongoDB connection
-mongoose
-  .connect(MongoURI)
-  .then(() => {
-    console.log("MongoDB connected");
+// MongoDB connection only when run directly (allows importing app in tests)
+if (require.main === module) {
+  mongoose
+    .connect(MongoURI)
+    .then(() => {
+      console.log("MongoDB connected");
 
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+      app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error("MongoDB connection failed:", err);
     });
-  })
-  .catch((err) => {
-    console.error("MongoDB connection failed:", err);
-  });
+}
+
+module.exports = app;
